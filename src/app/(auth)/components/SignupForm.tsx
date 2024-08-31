@@ -37,10 +37,12 @@ export const SignupForm = (props: SignupFormProps) => {
               initialValues={{ email: "", password: "", name: "" }}
               onSubmit={async (values) => {
                 try {
+                  console.log(`values :: `, values)
                   await signupMutation(values)
                   router.refresh()
                   router.push("/login")
                 } catch (error: any) {
+                  console.error(`error :: `, error)
                   if (error.code === "P2002" && error.meta?.target?.includes("email")) {
                     // This error comes from Prisma
                     return { email: "This email is already being used" }
