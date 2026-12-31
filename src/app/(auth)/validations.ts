@@ -1,20 +1,10 @@
 import { z } from "zod"
 
-export const email = z
-  .string()
-  .email()
-  .transform((str) => str.toLowerCase().trim())
-export const name = z
-  .string()
-  .min(2)
-  .max(24)
-  .transform((str) => str.toLowerCase().trim())
+export const email = z.string().trim().toLowerCase().pipe(z.email())
+export const name = z.string().trim().min(2).max(24)
 
-export const password = z
-  .string()
-  .min(10)
-  .max(100)
-  .transform((str) => str.trim())
+// Passwords are kept exactly as typed: changing them here would make login fail later
+export const password = z.string().min(10).max(100)
 
 export const Signup = z.object({
   name,
@@ -24,5 +14,5 @@ export const Signup = z.object({
 
 export const Login = z.object({
   email,
-  password: z.string(),
+  password: z.string().min(1).max(100),
 })

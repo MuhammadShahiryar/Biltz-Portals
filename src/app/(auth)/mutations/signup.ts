@@ -1,20 +1,23 @@
-import db from "db"
 import { SecurePassword } from "@blitzjs/auth/secure-password"
+import { resolver } from "@blitzjs/rpc"
+import db, { Prisma } from "@/db"
+import { Role } from "@/types"
+import { Signup } from "../validations"
 
-export default async function signup(input: { password: string; email: string }, ctx: any) {
-  console.log(`input :: `, input)
-  const blitzContext = ctx
-  const hashedPassword = await SecurePassword.hash((input.password as string) || "test-password")
-  const email = (input.email as string) || "test" + Math.random() + "@test.com"
-  console.log(`email :: `, email)
-  const user = await db.user.create({
-    data: { email, hashedPassword },
-  })
+export default resolver.pipe(resolver.zod(Signup), async ({ name, email, password }, ctx) => {
+  const hashedPassword = await SecurePassword.hash(password)
 
-  await blitzContext.session.$create({
-    userId: user.id,
-    role: "user",
-  })
-
-  return { userId: blitzContext.session.userId, ...user, email: input.email }
-}
+  try {
+    const user = await db.user.create({
+      data: { name, email, hashedPassword },
+      select: { id: true, role: true },
+    })
+    await ctx.session.$create({ userId: user.id, role: user.role as Role })
+    return { success: true as const }
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      return { success: false as const }
+    }
+    throw error
+  }
+})
