@@ -1,24 +1,19 @@
+import type { Metadata } from "next"
 import { Inter } from "next/font/google"
-import { cn } from "@/lib/utils"
-import "./globals.css"
 import { BlitzProvider } from "./blitz-client"
+import "./globals.css"
 
-const fontHeading = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-heading",
-})
+const inter = Inter({ subsets: ["latin"], display: "swap", variable: "--font-sans" })
 
-const fontBody = Inter({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-body",
-})
+export const metadata: Metadata = {
+  title: { default: "Biltz Portal", template: "%s · Biltz Portal" },
+  description: "Project-tracking portal built with Blitz.js, Next.js, Prisma and MongoDB",
+}
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body className={cn("antialiased", fontHeading.variable, fontBody.variable)}>
+      <body className={`${inter.variable} font-sans antialiased`}>
         <BlitzProvider>
           <>{children}</>
         </BlitzProvider>
