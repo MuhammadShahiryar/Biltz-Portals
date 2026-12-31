@@ -1,23 +1,16 @@
-"use client" // Error components must be Client components
-import React, { useEffect } from "react"
+"use client"
+import { useEffect } from "react"
+import { Button } from "@/components/ui/button"
 
-export default function Error({ error, reset }: { error: Error; reset: () => void }) {
+export default function ErrorPage({ error, reset }: { error: Error; reset: () => void }) {
   useEffect(() => {
-    // Log the error to an error reporting service
     console.error(error)
   }, [error])
 
   return (
-    <div>
-      <h2>Something went wrong!</h2>
-      <button
-        onClick={
-          // Attempt to recover by trying to re-render the segment
-          () => reset()
-        }
-      >
-        Try again
-      </button>
-    </div>
+    <main className="flex min-h-screen flex-col items-center justify-center gap-4 p-4">
+      <h1 className="text-xl font-semibold">Something went wrong</h1>
+      <Button onClick={reset}>Try again</Button>
+    </main>
   )
 }
