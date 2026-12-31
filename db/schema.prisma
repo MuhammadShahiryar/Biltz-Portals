@@ -4,7 +4,7 @@ generator client {
 
 datasource db {
   provider = "mongodb"
-  url      = "REDACTED"
+  url      = env("DATABASE_URL")
 }
 
 model User {
@@ -16,8 +16,8 @@ model User {
   hashedPassword String?
   role           String   @default("USER")
 
-  tokens   Token[]
   sessions Session[]
+  projects Project[]
 }
 
 model Session {
@@ -31,21 +31,36 @@ model Session {
   publicData         String?
   privateData        String?
 
-  user   User? @relation(fields: [userId], references: [id])
+  user   User?   @relation(fields: [userId], references: [id])
   userId String? @db.ObjectId
 }
 
-model Token {
-  id          String   @id @default(auto()) @map("_id") @db.ObjectId
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
-  hashedToken String
-  type        String
-  expiresAt   DateTime
-  sentTo      String
+enum ProjectStatus {
+  PLANNED
+  ACTIVE
+  COMPLETED
+}
 
-  user   User @relation(fields: [userId], references: [id])
+model Project {
+  id          String        @id @default(auto()) @map("_id") @db.ObjectId
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+  name        String
+  description String?
+  status      ProjectStatus @default(PLANNED)
+
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
   userId String @db.ObjectId
 
-  @@unique([hashedToken, type])
+  @@index([userId, createdAt])
+}
+
+/// Counts recent login attempts per email address
+model LoginAttempt {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  email     String   @unique
+  count     Int
+  expiresAt DateTime
+
+  @@index([expiresAt])
 }
