@@ -1,177 +1,99 @@
-[![Blitz.js](https://raw.githubusercontent.com/blitz-js/art/master/github-cover-photo.png)](https://blitzjs.com)
+# Biltz Portal
 
-This is a [Blitz.js](https://github.com/blitz-js/blitz) app.
+[![CI](https://github.com/MuhammadShahiryar/Biltz-Portals/actions/workflows/ci.yml/badge.svg)](https://github.com/MuhammadShahiryar/Biltz-Portals/actions/workflows/ci.yml)
 
-# ****name****
+A full-stack portal for keeping track of your projects, built with [Blitz.js](https://blitzjs.com) on the Next.js App Router. People create an account, sign in, and manage their own projects.
 
-## Getting Started
+![Projects page listing three projects with their status, next to a form for adding another](docs/projects.png)
 
-Run your app in the development mode.
+## Features
 
-```
-blitz dev
-```
+- **Accounts:** sign up, sign in, edit your name and change your password
+- **Projects:** add projects, move them between planned, active and completed, and delete them
+- **Dashboard:** see how many projects are at each stage
+- **Responsive and accessible:** works on phones, with labelled fields and errors that screen readers announce
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+![Dashboard with the number of planned, active and completed projects](docs/dashboard.png)
 
-## Environment Variables
+## Tech stack
 
-Ensure the `.env.local` file has required environment variables:
+| Area     | Tools                                           |
+| -------- | ----------------------------------------------- |
+| App      | Blitz.js 3, Next.js 15, React 19, TypeScript    |
+| Data     | Prisma, MongoDB                                 |
+| UI       | Tailwind CSS, Radix UI, React Hook Form         |
+| Checking | Zod, Vitest, Playwright, ESLint, GitHub Actions |
 
-```
-DATABASE_URL=postgresql://<YOUR_DB_USERNAME>@localhost:5432/Biltz-Portal-Test
-```
+## Security
 
-Ensure the `.env.test.local` file has required environment variables:
+- **Passwords** are hashed with Argon2id. Changing yours signs out your other devices.
+- **Sessions** are stored in the database, with `httpOnly` cookies and CSRF tokens.
+- **Login attempts** are limited to 10 per email address every 15 minutes.
+- **Access checks** run on the server. Every project query is limited to its owner, and a test tries to change another user's project through the API.
+- **Input** is validated on the server with the same Zod schemas the forms use.
+- **Redirects** after login only go to pages on this site.
 
-```
-DATABASE_URL=postgresql://<YOUR_DB_USERNAME>@localhost:5432/Biltz-Portal-Test_test
-```
+## Getting started
 
-## Tests
+You need Node.js 22.12+ or 24, [pnpm](https://pnpm.io) 10, and a MongoDB replica set, which Prisma requires. A free [MongoDB Atlas](https://www.mongodb.com/atlas) cluster works, or run one locally with Docker:
 
-Runs your tests using Jest.
-
-```
-yarn test
-```
-
-Blitz comes with a test setup using [Vitest](https://vitest.dev/) and [react-testing-library](https://testing-library.com/).
-
-## Commands
-
-Blitz comes with a powerful CLI that is designed to make development easy and fast. You can install it with `npm i -g blitz`
-
-```
-  blitz [COMMAND]
-
-  dev       Start a development server
-  build     Create a production build
-  start     Start a production server
-  export    Export your Blitz app as a static application
-  prisma    Run prisma commands
-  generate  Generate new files for your Blitz project
-  console   Run the Blitz console REPL
-  install   Install a recipe
-  help      Display help for blitz
-  test      Run project tests
+```sh
+docker run -d --name biltz-mongo -p 127.0.0.1:27017:27017 mongo:7 --replSet rs0
+docker exec biltz-mongo mongosh --eval "rs.initiate()"
 ```
 
-You can read more about it on the [CLI Overview](https://blitzjs.com/docs/cli-overview) documentation.
+Then set up the app:
 
-## What's included?
-
-Here is the starting structure of your app.
-
-```
-Biltz-Portal-Test
-├── README.md
-├── db
-│   ├── index.ts
-│   └── schema.prisma
-├── integrations
-├── mailers
-│   └── forgotPasswordMailer.ts
-├── next-env.d.ts
-├── next.config.js
-├── package.json
-├── public
-│   └── favicon.ico
-├── src
-│   ├── app
-│   │   ├── (auth)
-│   │   │   ├── components
-│   │   │   │   ├── ForgotPasswordForm.tsx
-│   │   │   │   ├── LoginForm.tsx
-│   │   │   │   ├── LogoutButton.tsx
-│   │   │   │   ├── ResetPasswordForm.tsx
-│   │   │   │   └── SignupForm.tsx
-│   │   │   ├── forgot-password
-│   │   │   │   └── page.tsx
-│   │   │   ├── layout.tsx
-│   │   │   ├── login
-│   │   │   │   └── page.tsx
-│   │   │   ├── mutations
-│   │   │   │   ├── changePassword.ts
-│   │   │   │   ├── forgotPassword.test.ts
-│   │   │   │   ├── forgotPassword.ts
-│   │   │   │   ├── login.ts
-│   │   │   │   ├── logout.ts
-│   │   │   │   ├── resetPassword.test.ts
-│   │   │   │   ├── resetPassword.ts
-│   │   │   │   └── signup.ts
-│   │   │   ├── reset-password
-│   │   │   │   └── page.tsx
-│   │   │   ├── signup
-│   │   │   │   └── page.tsx
-│   │   │   └── validations.ts
-│   │   ├── blitz-auth-config.ts
-│   │   ├── blitz-client.ts
-│   │   ├── blitz-server.ts
-│   │   ├── components
-│   │   │   ├── Form.tsx
-│   │   │   └── LabeledTextField.tsx
-│   │   ├── error.tsx
-│   │   ├── layout.tsx
-│   │   ├── loading.tsx
-│   │   ├── page.tsx
-│   │   ├── styles
-│   │   │   ├── Home.module.css
-│   │   │   └── globals.css
-│   │   └── users
-│   │       ├── hooks
-│   │       │   └── useCurrentUser.ts
-│   │       └── queries
-│   │           └── getCurrentUser.ts
-│   └── pages
-│       └── api
-│           └── rpc
-│               └── [[...blitz]].ts
-├── tsconfig.json
-└── types.ts
+```sh
+pnpm install
+cp .env.example .env   # fill in SESSION_SECRET_KEY
+pnpm db:push           # create the collections and indexes
+pnpm dev
 ```
 
-These files are:
+Open [http://localhost:3000](http://localhost:3000).
 
-- The `src/` folder is a container for most of your project. This is where you’ll put any pages or API routes.
+## Scripts
 
-- `db/` is where your database configuration goes. If you’re writing models or checking migrations, this is where to go.
+| Command          | What it does                            |
+| ---------------- | --------------------------------------- |
+| `pnpm dev`       | Start the development server            |
+| `pnpm build`     | Create a production build               |
+| `pnpm start`     | Run the production build                |
+| `pnpm test`      | Run the unit tests                      |
+| `pnpm test:e2e`  | Run the browser tests                   |
+| `pnpm typecheck` | Check the TypeScript types              |
+| `pnpm lint`      | Run ESLint                              |
+| `pnpm db:push`   | Apply the Prisma schema to the database |
+| `pnpm studio`    | Browse the database with Prisma Studio  |
 
-- `public/` is a folder where you will put any static assets. If you have images, files, or videos which you want to use in your app, this is where to put them.
+## Testing
 
-- `integrations/` is a folder to put all third-party integrations like with Stripe, Sentry, etc.
+Unit tests cover the validation and redirect rules. Browser tests cover the main user journeys against a production build and a temporary in-memory MongoDB, so they never touch your own data:
 
-- `test/` is a folder where you can put test utilities and integration tests.
+```sh
+pnpm exec playwright install chromium   # first time only
+pnpm build
+pnpm test:e2e
+```
 
-- `package.json` contains information about your dependencies and devDependencies. If you’re using a tool like `npm` or `yarn`, you won’t have to worry about this much.
+GitHub Actions runs all the checks on every pull request.
 
-- `tsconfig.json` is our recommended setup for TypeScript.
+## Project structure
 
-- `.babel.config.js`, `.eslintrc.js`, `.env`, etc. ("dotfiles") are configuration files for various bits of JavaScript tooling.
+```
+components/            Shared UI components
+db/                    Prisma schema and client
+src/app/(auth)/        Login and signup
+src/app/(dashboard)/   Dashboard, projects and settings
+src/app/api/rpc/       Blitz RPC endpoint
+src/app/users/         Current-user query and helper
+tests/e2e/             Browser tests
+```
 
-- `blitz.config.ts` is for advanced custom configuration of Blitz. [Here you can learn how to use it](https://blitzjs.com/docs/blitz-config).
+Each feature keeps its pages, components, validation, queries and mutations together.
 
-- `vitest.config.ts` contains config for Vitest tests. You can [customize it if needed](https://vitejs.dev/config/).
+## What's next
 
-You can read more about it in the [File Structure](https://blitzjs.com/docs/file-structure) section of the documentation.
-
-### Tools included
-
-Blitz comes with a set of tools that corrects and formats your code, facilitating its future maintenance. You can modify their options and even uninstall them.
-
-- **ESLint**: It lints your code: searches for bad practices and tell you about it. You can customize it via the `.eslintrc.js`, and you can install (or even write) plugins to have it the way you like it. It already comes with the [`blitz`](https://github.com/blitz-js/blitz/tree/canary/packages/eslint-config) config, but you can remove it safely. [Learn More](https://blitzjs.com/docs/eslint-config).
-- **Husky**: It adds [githooks](https://git-scm.com/docs/githooks), little pieces of code that get executed when certain Git events are triggerd. For example, `pre-commit` is triggered just before a commit is created. You can see the current hooks inside `.husky/`. If are having problems commiting and pushing, check out ther [troubleshooting](https://typicode.github.io/husky/#/?id=troubleshoot) guide. [Learn More](https://blitzjs.com/docs/husky-config).
-- **Prettier**: It formats your code to look the same everywhere. You can configure it via the `.prettierrc` file. The `.prettierignore` contains the files that should be ignored by Prettier; useful when you have large files or when you want to keep a custom formatting. [Learn More](https://blitzjs.com/docs/prettier-config).
-
-## Learn more
-
-Read the [Blitz.js Documentation](https://blitzjs.com/docs/getting-started) to learn more.
-
-The Blitz community is warm, safe, diverse, inclusive, and fun! Feel free to reach out to us in any of our communication channels.
-
-- [Website](https://blitzjs.com)
-- [Discord](https://blitzjs.com/discord)
-- [Report an issue](https://github.com/blitz-js/blitz/issues/new/choose)
-- [Forum discussions](https://github.com/blitz-js/blitz/discussions)
-- [How to Contribute](https://blitzjs.com/docs/contributing)
-- [Sponsor or donate](https://github.com/blitz-js/blitz#sponsors-and-donations)
+- Password reset by email
+- Editing a project's name and description
