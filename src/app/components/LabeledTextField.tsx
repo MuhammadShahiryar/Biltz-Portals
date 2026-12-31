@@ -1,47 +1,36 @@
-import { forwardRef, PropsWithoutRef, ComponentPropsWithoutRef } from "react"
+"use client"
 import { useFormContext } from "react-hook-form"
-import { ErrorMessage } from "@hookform/error-message"
+import { Input, InputProps } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-export interface LabeledTextFieldProps extends PropsWithoutRef<JSX.IntrinsicElements["input"]> {
-  /** Field name. */
+
+interface LabeledTextFieldProps extends InputProps {
   name: string
-  /** Field label. */
   label: string
-  /** Field type. Doesn't include radio buttons and checkboxes */
-  type?: "text" | "password" | "email" | "number"
-  outerProps?: PropsWithoutRef<JSX.IntrinsicElements["div"]>
-  labelProps?: ComponentPropsWithoutRef<"label">
 }
-import { Input } from "@/components/ui/input"
-export const LabeledTextField = forwardRef<HTMLInputElement, LabeledTextFieldProps>(
-  ({ label, outerProps, labelProps, name, ...props }, ref) => {
-    const {
-      register,
-      formState: { isSubmitting, errors },
-    } = useFormContext()
 
-    return (
-      <div {...outerProps}>
-        <label {...labelProps}>
-         
-          <Label htmlFor= {label} > {label}</Label>
-          <Input disabled={isSubmitting} {...register(name)} {...props} />
-        </label>
+export function LabeledTextField({ label, name, ...props }: LabeledTextFieldProps) {
+  const {
+    register,
+    formState: { errors },
+  } = useFormContext()
+  const message = errors[name]?.message
+  const errorId = `${name}-error`
 
-        <ErrorMessage
-          render={({ message }) => (
-            <div role="alert" style={{ color: "red" }}>
-              {message}
-            </div>
-          )}
-          errors={errors}
-          name={name}
-        />
-      </div>
-    )
-  }
-)
-
-LabeledTextField.displayName = "LabeledTextField"
-
-export default LabeledTextField
+  return (
+    <div className="space-y-2">
+      <Label htmlFor={name}>{label}</Label>
+      <Input
+        id={name}
+        aria-invalid={!!message}
+        aria-describedby={message ? errorId : undefined}
+        {...register(name)}
+        {...props}
+      />
+      {message && (
+        <p id={errorId} role="alert" className="text-sm text-red-700">
+          {String(message)}
+        </p>
+      )}
+    </div>
+  )
+}
