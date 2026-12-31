@@ -1,9 +1,5 @@
-.gitkeep
-.env*
-*.ico
-*.lock
-.next
-.yarn
-.pnp.*
 node_modules
-README.md
+.next
+pnpm-lock.yaml
+test-results
+playwright-report
