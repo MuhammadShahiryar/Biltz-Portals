@@ -38,3 +38,12 @@ yarn-error.log*
 next-env.d.ts
 
 .vscode
+
+# local databases
+*.sqlite
+*.sqlite-journal
+*.db
+
+# playwright
+/test-results/
+/playwright-report/
